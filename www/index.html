@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学汉语 — Learn Chinese</title>
+<meta name="claude:search" content="Mobile course app for learning Mandarin Chinese from zero to HSK 6 (about 4,800 words), with explanations in Arabic, English or Russian. Learners study pinyin and tones, then 195 lessons with vocabulary, grammar, spoken dialogues, stroke-order character writing, microphone pronunciation checks, typing practice and games like quizzes, matching and sentence building. Red and gold design with stars and progress. Similar to Duolingo or HSK textbooks.">
+<meta name="theme-color" content="#b3122a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="学汉语">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Tajawal:wght@400;500;700;800&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#b3122a;--gold:#f2b632;--paper:#fff9ef;--card:#fff;--ink:#2a1a12;--mut:#7d6a5d;--line:#efe2cf;--ok:#1f8f4e;--bad:#d23b3b;--zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Tajawal","Noto Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hz,.zh{font-family:var(--zh);direction:ltr;unicode-bidi:isolate}
+.py{direction:ltr;unicode-bidi:isolate;color:var(--red);font-family:system-ui,sans-serif}
+.sub{color:var(--mut);font-size:.88rem}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;position:relative;overflow:hidden}
+.top::after{content:"学";position:absolute;inset-inline-end:-10px;top:-30px;font:700 170px/1 var(--zh);color:rgba(255,255,255,.08);pointer-events:none}
+.top h1{margin:12px 0 0;font-size:1.65rem;line-height:1.15;font-weight:800}
+.top p{margin:4px 0 12px;opacity:.9}
+.tb{display:flex;align-items:center;gap:8px;justify-content:space-between;position:relative;z-index:1}
+.back,.chip{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:12px;padding:8px 12px;min-height:44px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.meter{height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+main{max-width:720px;margin:0 auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
+</style>
+<header class="top">
+  <div class="tb"><button class="back hidden" id="backBtn"></button><div class="chips"><span class="chip">⭐ <b id="sStars">0</b></span><span class="chip">🔥 <b id="sDays">0</b></span><button class="chip" id="langBtn">🌐</button></div></div>
+  <h1 id="tTitle">学汉语</h1>
+  <p id="tSub"></p>
+  <div class="meter"><i id="tMeter"></i></div>
+</header>
+
+<main>
+<style>
+.pick{display:grid;gap:10px}
+.pick button{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;text-align:start;min-height:70px;font-size:1.15rem;font-weight:700}
+.pick button span{font-size:2rem}
+.sec{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h2{margin:0;font-size:1.2rem}
+.lvl summary{cursor:pointer;list-style:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;min-height:56px;align-items:center}
+.lvl summary::-webkit-details-marker{display:none}
+.lvl summary h2::before{content:"▸ ";color:var(--red)}
+.lvl[open] summary h2::before{content:"▾ "}
+.lvl .les{margin-bottom:8px}
+.les{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.lc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;text-align:start;min-height:76px}
+.lc .n{flex:none;width:46px;height:46px;border-radius:14px;background:#fdecea;color:var(--red);display:grid;place-items:center;font:700 1.2rem var(--zh)}
+.lc.done .n{background:var(--ok);color:#fff}
+.lc.next{border:2px solid var(--gold);box-shadow:0 4px 0 #f6dfa4}
+.lc b{display:block;line-height:1.3}
+.st{color:var(--gold);letter-spacing:1px}
+.hero{background:var(--ink);color:#fff;border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;border:0;width:100%;text-align:start}
+.hero .big{font:700 3.2rem/1 var(--zh);color:var(--gold)}
+.hero b{font-size:1.15rem;display:block}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:start;min-height:70px}
+.tile b{display:block}
+</style>
+<section id="langs" class="hidden"></section>
+<section id="home" class="hidden">
+  <button class="hero" id="contBtn"><span class="big">继</span><span><b id="contT"></b><small id="contS" style="opacity:.8"></small></span></button>
+  <div class="row2">
+    <button class="tile" id="goPy"><b id="pyT"></b><small class="sub" id="pyS"></small></button>
+    <button class="tile" id="goRv"><b id="rvT"></b><small class="sub" id="rvS"></small></button>
+  </div>
+  <div id="levels"></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;min-height:44px;font-weight:700}
+.tab.on{background:var(--red);color:#fff;border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.w{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.w:last-child{border:0}
+.w .hz{font-size:1.9rem;font-weight:700;min-width:64px;text-align:center}
+.w .m{font-weight:700}
+.acts{display:flex;gap:6px}
+.sp,.mic{flex:none;border:0;width:44px;height:44px;border-radius:50%;font-size:1.15rem}
+.sp{background:#fdecea;color:var(--red)}
+.mic{background:#e8f2ff;color:#1d5fbf}
+.btn{border:0;border-radius:16px;padding:14px 18px;font-weight:800;min-height:50px;background:var(--red);color:#fff;width:100%;margin-top:8px}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.gx{font-size:1.05rem;line-height:1.85}
+.ex{background:#fff6e6;border-radius:14px;padding:12px;margin-top:10px;display:flex;gap:8px;align-items:center}
+.ex>div{flex:1}
+.ex .hz{font-size:1.25rem}
+.bub{display:flex;gap:10px;margin:10px 0;align-items:flex-end}
+.bub.B{flex-direction:row-reverse}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--red)}
+.B .av{background:var(--ink)}
+.msg{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;max-width:85%;text-align:start}
+.msg.playing{border-color:var(--gold);box-shadow:0 0 0 3px #fbe3a6}
+.msg .hz{font-size:1.25rem;display:block}
+.tog{display:flex;gap:8px;flex-wrap:wrap}
+.tog button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;min-height:40px}
+.tog button.on{background:var(--ink);color:#fff}
+.noP .py,.noT .tr{display:none}
+.note{font-size:.85rem;color:var(--mut);margin-top:6px}
+</style>
+<section id="lesson" class="hidden"><div class="tabs" id="tabs"></div><div id="pane"></div></section>
+
+<style>
+.wr{display:flex;flex-direction:column;align-items:center}
+.hwBox{width:min(78vw,300px);height:min(78vw,300px);background:#fff;border:2px solid var(--line);border-radius:18px;
+background-image:linear-gradient(var(--line),var(--line)),linear-gradient(90deg,var(--line),var(--line));background-size:100% 1px,1px 100%;background-position:center;background-repeat:no-repeat}
+.charPick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+.charPick button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font:700 1.4rem var(--zh)}
+.charPick button.on{background:var(--red);color:#fff}
+.wrInfo{text-align:center;margin:10px 0}
+.btns3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.btns3 .btn{padding:12px 4px;font-size:.9rem}
+.gbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.prog{flex:1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.qbox{text-align:center;padding:22px 14px}
+.qbox .hz{font-size:3rem;line-height:1.25}
+.qbox .m{font-size:1.45rem;font-weight:800}
+.qlab{color:var(--mut);font-size:.95rem;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 8px;min-height:76px;text-align:center}
+.opt .hz{font-size:1.5rem}
+.opt.ok{border-color:var(--ok);background:#e8f7ee}
+.opt.no{border-color:var(--bad);background:#fdeaea}
+.fb{min-height:30px;text-align:center;font-weight:800;margin:10px 0}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 6px;min-height:66px;text-align:center}
+.mt .hz{font-size:clamp(1.1rem,5vw,1.6rem)}
+.mt.sel{border-color:var(--gold);background:#fff4d6}
+.mt.gone{visibility:hidden}
+.mt.bad{border-color:var(--bad);animation:sh .3s}
+@keyframes sh{30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+.ans{min-height:64px;border:2px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin-bottom:12px;align-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr}
+.tok{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font:700 1.35rem var(--zh);min-height:48px}
+.tok small{display:block;font:400 .72rem system-ui;color:var(--red)}
+.gm{display:grid;gap:10px}
+.gm .tile{display:flex;gap:12px;align-items:center}
+.gm .tile>span{font-size:1.8rem}
+.res{text-align:center}
+.res .big{font-size:3.4rem}
+.stats{display:flex;justify-content:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.stat b{display:block;font-size:1.4rem}
+.tone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tone button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;min-height:90px}
+.tone .hz{font-size:2rem;display:block}
+.tbl{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.tbl button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:52px;min-height:44px;padding:6px 8px}
+.tbl button small{display:block;font-size:.7rem;color:var(--mut)}
+.inp{width:100%;font-size:1.1rem;padding:12px;border-radius:14px;border:2px solid var(--line);direction:ltr;text-align:left}
+.sheet{position:fixed;inset:auto 0 0 0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:18px 16px calc(24px + env(safe-area-inset-bottom));z-index:50;max-width:720px;margin:0 auto;text-align:center;animation:up .25s}
+@keyframes up{from{transform:translateY(100%)}}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:49}
+.sheet .hz{font-size:2.3rem;line-height:1.3}
+.bigmic{width:96px;height:96px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:2.6rem;margin:12px auto;display:block}
+.bigmic.on{animation:pulse 1s infinite;background:#1d5fbf}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(29,95,191,.18)}}
+.heard{min-height:30px;font:700 1.3rem var(--zh);direction:ltr}
+.okc{color:var(--ok)}.noc{color:var(--bad);text-decoration:underline}
+.verdict{font-weight:800;font-size:1.1rem;min-height:28px}
+.credit{text-align:center;color:var(--mut);font-size:.9rem;padding:18px;border-top:1px dashed var(--line);margin-top:20px}
+</style>
+<section id="pinyin" class="hidden"></section>
+<section id="review" class="hidden"></section>
+
+<div class="credit">برمجة وتصميم الدكتور عثمان محمد الشقيفي</div>
+</main>
+
+<script src="data/hsk1.js"></script>
+<script src="data/hsk2.js"></script>
+<script src="data/hsk3.js"></script>
+<script src="data/i18n-a.js"></script>
+<script src="data/i18n-b.js"></script>
+<script src="data/grammar456.js"></script>
+<script src="data/hsk4.js"></script>
+<script src="data/hsk5.js"></script>
+<script src="data/hsk6.js"></script>
+<script src="hanzi-writer.min.js"></script>
+<script src="hz-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
