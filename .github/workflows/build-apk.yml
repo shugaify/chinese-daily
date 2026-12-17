@@ -21,6 +21,13 @@ jobs:
         run: npm install
       - name: Sync web files
         run: npx cap sync android
+      - name: Add offline Chinese speech model (Vosk)
+        run: |
+          curl -L --retry 3 -o model.zip https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip
+          unzip -q model.zip
+          rm -rf android/app/src/main/assets/model-cn
+          mv vosk-model-small-cn-0.22 android/app/src/main/assets/model-cn
+          du -sh android/app/src/main/assets/model-cn
       - name: Build APK
         run: |
           cd android

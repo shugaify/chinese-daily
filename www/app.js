@@ -343,7 +343,18 @@ function typeGame(l){const items=shuf([...l.w,...l.e,...l.d.slice(0,3)]).slice(0
 let dict=null;try{window.claude?.use?.("dictation").then(d=>{dict=d}).catch(()=>{})}catch(e){}
 const NativeSR=window.SpeechRecognition||window.webkitSpeechRecognition;let nativeBlocked=false;
 function listen(onPartial,onFinal,onErr){
-  if(CAP){const R=capPlug("SpeechRecognition");let h=null;
+  if(CAP){const V=capPlug("VoskSR");let vh=null,vok=false;
+    // التعرّف داخل الجوال بدون إنترنت (يعمل في الصين بدون VPN)
+    (async()=>{try{vok=(await V.available()).available}catch(e){vok=false}
+      if(!vok){capGoogle(onPartial,onFinal,onErr);return}
+      try{vh=await V.addListener("partial",d=>onPartial(d.text||""));const r=await V.start();onFinal(r.text||"")}
+      catch(e){const m=String(e&&e.message||e);onErr(/not-allowed/.test(m)?"not-allowed":/no-speech/.test(m)?"no-speech":m)}
+      finally{try{vh&&vh.remove()}catch(e){}}})();
+    return {stop(){V.stop().catch(()=>{})}};}
+  return capFallback(onPartial,onFinal,onErr);}
+function capGoogle(onPartial,onFinal,onErr){return capFallback(onPartial,onFinal,onErr,true)}
+function capFallback(onPartial,onFinal,onErr,force){
+  if(CAP||force){const R=capPlug("SpeechRecognition");let h=null;
     (async()=>{try{const av=await R.available();if(!av.available){onErr("no-engine");return}
       let pm=await R.checkPermissions();if(pm.speechRecognition!=="granted")pm=await R.requestPermissions();if(pm.speechRecognition!=="granted"){onErr("not-allowed");return}
       h=await R.addListener("partialResults",d=>{const m=d.matches||[];if(m[0])onPartial(m[0])});
